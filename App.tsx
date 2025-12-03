@@ -1,44 +1,26 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import { View, StatusBar, StyleSheet } from 'react-native';
+import React from 'react';
+import AppNavigator from './src/navigation/AppNavigator';
+import Toast from 'react-native-toast-message'; // Import Toast
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
+const App = () => {
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
+    
+      <View style={styles.container}>
+        <StatusBar
+          backgroundColor="black" // Sets the background color of the status bar to black
+          barStyle="light-content" // Makes the icons (time, battery, etc.) white for visibility on a dark background
+        />
+        <AppNavigator />
+        <Toast /> {/* Add the Toast component here */}
+      </View>
   );
-}
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
+};
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: 'black', // Ensures the root container also has a black background
   },
 });
 
