@@ -1,680 +1,353 @@
+import React, { useState } from "react";
 import {
-  Image,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  Alert,
-  ActivityIndicator,
-  findNodeHandle, // Import findNodeHandle for measuring layout
-  Dimensions, // Optional: for calculating screen height if needed for more complex offsets
-} from 'react-native';
-import React, {useState, useEffect, useRef} from 'react';
-import {storage} from '../../utils/storage'; // IMPORT YOUR MMKV STORAGE INSTANCE
-import axios from 'axios'; // Import Axios
+    View,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    StyleSheet,
+    SafeAreaView,
+    Alert,
+    Platform,
+    KeyboardAvoidingView,
+    Vibration,
+    ScrollView, // Imported ScrollView for robust keyboard handling
+} from "react-native";
+import Ionicons from "react-native-vector-icons/Ionicons";
 
-import WrapperContainer from '../../components/WrapperContainerComp';
-import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view'; // Keep this
-import ButtonComp from '../../components/ButtonComp';
-import Constants, {API_GRAPHQL_ENDPOINT, Colors} from '../../utils/Constants';
-import {moderateScale, fontR} from '../../utils/Scaling';
-import CustomTextInput from '../../components/CustomTextInput';
-import {replace} from '../../utils/NavigationUtils';
+// Reanimated imports for enhanced touch feedback
+import Animated, {
+    useSharedValue,
+    useAnimatedStyle,
+    withTiming,
+    runOnJS,
+} from 'react-native-reanimated';
+import { TapGestureHandler, State } from 'react-native-gesture-handler';
 
-import {Linking} from 'react-native';
-import GoogleButton from './GoogleButton';
-import OTPTextInput from 'react-native-otp-textinput'; // Assuming this is your custom component
+// IMPORT UTILS (Ensure correct paths)
+import { replace } from "../../utils/NavigationUtils"; 
+import { USERS } from "../../utils/Constants"; 
 
-// Import your new CustomCheckbox component
-import CustomCheckbox from '../../components/CustomCheckbox';
-import {REQUEST_OTP_MUTATION, VERIFY_OTP_MUTATION} from '../../utils/mutation';
+// --- Constants for Validation ---
+const MIN_PASSWORD_LENGTH = 6;
+const MOBILE_NUMBER_LENGTH = 10;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Extend the interface for OTPTextInput to include its public methods for ref
-interface OTPTextInputRef {
-  clear: () => void;
-  setValue: (value: string, isPaste?: boolean) => void;
-  // Add other methods if you plan to use them via ref
+
+// --- Custom Reanimated Button Component for UX ---
+interface AnimatedButtonProps {
+    onPress: () => void;
+    children: React.ReactNode;
+    style?: any;
 }
 
-const LoginScreen: React.FC = ({}) => {
-  const [email, setEmail] = useState('');
-  const [otp, setOtp] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [otpSent, setOtpSent] = useState(false);
-  const [countdown, setCountdown] = useState(0);
-  const countdownIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const [emailError, setEmailError] = useState<string | null>(null);
+const AnimatedPressable: React.FC<AnimatedButtonProps> = ({ onPress, children, style }) => {
+    const scale = useSharedValue(1);
 
-  // Refs for scrolling functionality
-  const keyboardAwareScrollViewRef = useRef<KeyboardAwareScrollView>(null);
-  const otpInputContainerRef = useRef<View>(null); // Ref for the View containing OTPTextInput
-
-  // Ref for the OTPTextInput component to call its clear method
-  const otpInputRef = useRef<OTPTextInputRef>(null);
-
-  // States for new user registration fields, only shown if backend signals 'registration_required'
-  const [isRegisteringNewUser, setIsRegisteringNewUser] = useState(false);
-  const [password, setPassword] = useState('');
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-
-  // State for terms acceptance
-  const [acceptTerms, setAcceptTerms] = useState(false);
-
-  useEffect(() => {
-    return () => {
-      if (countdownIntervalRef.current) {
-        clearInterval(countdownIntervalRef.current);
-      }
+    const onHandlerStateChange = (event: { nativeEvent: { state: any; }; }) => {
+        'worklet';
+        if (event.nativeEvent.state === State.BEGAN) {
+            scale.value = withTiming(0.95, { duration: 150 });
+            // Add subtle haptic feedback on press down
+            runOnJS(Vibration.vibrate)([1]); 
+        } else if (event.nativeEvent.state === State.END) {
+            scale.value = withTiming(1, { duration: 250 });
+            runOnJS(onPress)();
+        } else if (event.nativeEvent.state === State.CANCELLED || event.nativeEvent.state === State.FAILED) {
+            scale.value = withTiming(1, { duration: 150 });
+        }
     };
-  }, []);
 
-  // Effect to scroll to OTP input when it appears
-  useEffect(() => {
-    if (otpSent) {
-      // Give React Native a moment to render the OTP section before measuring
-      setTimeout(() => {
-        if (
-          otpInputContainerRef.current &&
-          keyboardAwareScrollViewRef.current
-        ) {
-          otpInputContainerRef.current.measureLayout(
-            findNodeHandle(keyboardAwareScrollViewRef.current) as number, // Cast to number
-            (x, y, width, height) => {
-              // y is the top position of the otpInputContainerRef relative to the scroll view's content
-              // We want to scroll to this position, adding a small offset for better visibility
-              const offset = y + 20; // 20 pixels extra padding from the top
-              keyboardAwareScrollViewRef.current?.scrollToPosition(
-                0,
-                offset,
-                true,
-              );
-            },
-            error => {
-              console.error(
-                'Measurement failed for OTP input container:',
-                error,
-              );
-            },
-          );
-        }
-      }, 100); // Short delay to ensure layout is complete
-    }
-  }, [otpSent]); // This effect runs when otpSent changes
+    const animatedStyle = useAnimatedStyle(() => {
+        return {
+            transform: [{ scale: scale.value }],
+        };
+    });
 
-  const startCountdown = (duration: number) => {
-    if (countdownIntervalRef.current) {
-      clearInterval(countdownIntervalRef.current);
-    }
-    setCountdown(duration);
-    countdownIntervalRef.current = setInterval(() => {
-      setCountdown(prev => {
-        if (prev <= 1) {
-          if (countdownIntervalRef.current) {
-            clearInterval(countdownIntervalRef.current);
-          }
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  };
-
-  const openUrl = (url: string) => {
-    Linking.openURL(url).catch(err => console.error("Couldn't load page", err));
-  };
-
-  const validateEmail = (email: string) => {
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(email);
-  };
-
-  const handleEmailChange = (text: string) => {
-    setEmail(text);
-    if (emailError && validateEmail(text.trim())) {
-      setEmailError(null);
-    } else if (emailError && text.trim() === '') {
-      setEmailError('Email cannot be empty.');
-    }
-  };
-
-  const handleEmailBlur = () => {
-    if (!email.trim()) {
-      setEmailError('Email cannot be empty.');
-    } else if (!validateEmail(email.trim())) {
-      setEmailError('Please enter a valid email address.');
-    } else {
-      setEmailError(null);
-    }
-  };
-
-  const onRequestOtp = async () => {
-    handleEmailBlur();
-
-    if (emailError || !email.trim() || !validateEmail(email.trim())) {
-      return;
-    }
-
-    if (!acceptTerms) {
-      Alert.alert(
-        'Terms and Conditions',
-        'Please accept the Terms and Conditions and Privacy Notice to continue.',
-      );
-      return;
-    }
-
-    if (countdown > 0) {
-      Alert.alert(
-        'Wait',
-        `Please wait ${countdown} seconds before requesting another OTP.`,
-      );
-      return;
-    }
-
-    setLoading(true);
-
-    // Clear the OTP input using the component's clear method via ref
-    if (otpInputRef.current) {
-      otpInputRef.current.clear();
-    }
-    setOtp(''); // Also clear the state holding the OTP (important for verification logic)
-
-    try {
-      const response = await axios.post(
-        API_GRAPHQL_ENDPOINT,
-        {
-          query: REQUEST_OTP_MUTATION,
-          variables: {email: email.trim()},
-        },
-        {
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        },
-      );
-
-      const result = response.data;
-      console.log('Request OTP Response:', result);
-
-      if (result.errors) {
-        const errorMessage =
-          result.errors[0].message || 'Failed to request OTP.';
-        Alert.alert('Failed to request OTP');
-
-        const cooldownMatch = errorMessage.match(/Please wait (\d+) seconds/);
-        if (cooldownMatch && cooldownMatch[1]) {
-          const serverCooldown = parseInt(cooldownMatch[1], 10);
-          if (serverCooldown > 0) {
-            startCountdown(serverCooldown);
-          }
-        }
-      } else if (result.data && result.data.requestOtp) {
-        setOtpSent(true);
-        // Alert.alert(
-        //   'Success',
-        //   result.data.requestOtp.message || 'OTP sent to your email.',
-        // );
-        startCountdown(30);
-      } else {
-        Alert.alert('Failed to request OTP. Please try again.');
-      }
-    } catch (error: any) {
-      console.error('Request OTP network error:', error);
-      Alert.alert(
-        'Network Error',
-      
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const onVerifyOtp = async () => {
-    if (!otp) {
-      Alert.alert('Error', 'Please enter the OTP.');
-      return;
-    }
-
-    // If backend indicated registration is required, ensure these fields are filled
-    if (isRegisteringNewUser) {
-      if (!password.trim() || !firstName.trim() || !lastName.trim()) {
-        Alert.alert(
-          'Error',
-          'Please fill in all registration details (Password, First Name, Last Name).',
-        );
-        return;
-      }
-    }
-
-    setLoading(true);
-    try {
-      const variables: any = {email: email.trim(), otp};
-
-      // Only send these if the backend expects them for registration
-      // if (isRegisteringNewUser) {
-      //   variables.password = password.trim();
-      //   variables.firstName = firstName.trim();
-      //   variables.lastName = lastName.trim();
-      // }
-
-      const response = await axios.post(
-        API_GRAPHQL_ENDPOINT,
-        {
-          query: VERIFY_OTP_MUTATION,
-          variables: variables,
-        },
-        {
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        },
-      );
-
-      const result = response.data;
-      console.log('Verify OTP Response from backend:', result);
-
-      if (result.errors) {
-        const errorMessage =
-          result.errors[0].message || 'OTP verification failed.';
-        Alert.alert('OTP verification failed.');
-      } else if (result.data && result.data.verifyOtpAndRegister) {
-        const {success, message, purpose, user, accessToken, refreshToken} =
-          result.data.verifyOtpAndRegister;
-
-        if (success) {
-          setOtpSent(false);
-          setOtp('');
-          setCountdown(0);
-          setIsRegisteringNewUser(false); // Reset this state
-          setPassword(''); // Clear registration fields
-          setFirstName('');
-          setLastName('');
-          setEmailError(null);
-          setAcceptTerms(false); // Reset terms acceptance on success
-          if (countdownIntervalRef.current) {
-            clearInterval(countdownIntervalRef.current);
-          }
-          // Clear OTP input visually on successful verification
-          if (otpInputRef.current) {
-            otpInputRef.current.clear();
-          }
-
-          if (
-            purpose === 'REGISTRATION_COMPLETE' ||
-            purpose === 'otp_verified_for_existing_user' ||
-            purpose === 'LOGIN_SUCCESS'
-          ) {
-            try {
-              console.log(
-                'Value from backend for isProfileCompleted:',
-                user.isProfileCompleted,
-              );
-              console.log(
-                'Type of isProfileCompleted:',
-                typeof user.isProfileCompleted,
-              );
-
-              // Apply the robust conversion for safety
-              const profileCompletedStatusToStore = !!user.isProfileCompleted; // Ensures it's a boolean
-
-              storage.set('userEmail', user.email);
-              storage.set('userId', user.id);
-              storage.set('role', user.role);
-              storage.set('accessToken', accessToken);
-              storage.set('refreshToken', refreshToken);
-              storage.set('appId',user.appId);
-              storage.set('referralCode',user.referralCode);
-              console.log(  storage.set('appId',user.appId));
-             
-
-              // This line is problematic:
-              // storage.set('isProfileCompleted', String(isProfileCompleted));
-              // ^^^ 'isProfileCompleted' is undefined here
-
-              // It should use 'profileCompletedStatusToStore' instead
-              storage.set(
-                'isProfileCompleted',
-                String(profileCompletedStatusToStore),
-              ); // Corrected line
-
-              console.log(
-                'MMKV: isProfileCompleted after set:',
-                storage.getBoolean('isProfileCompleted'),
-              );
-              console.log('User data and tokens saved with MMKV!');
-              replace('SuccessScreen');
-            } catch (storageError) {
-              console.error('Failed to save data to MMKV:', storageError);
-              Alert.alert('Storage Error', 'Could not save user data locally.');
-            }
-          } else if (purpose === 'registration_required') {
-            setIsRegisteringNewUser(true);
-            Alert.alert(
-              'Registration Required',
-             
-            );
-          } else {
-            replace('SuccessScreen'); // Fallback in case 'purpose' is unexpected
-          }
-        } else {
-          Alert.alert( 'OTP verification failed.');
-          // If the backend explicitly says registration is required even on failure, set the state
-        }
-      } else {
-        Alert.alert('OTP verification failed. Unexpected response.');
-      }
-    } catch (error: any) {
-      console.error('Verify OTP network error:', error);
-      Alert.alert(
-        'Network Error',
-        
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const onPressEditEmail = () => {
-    setOtpSent(false);
-    setOtp('');
-    setCountdown(0);
-    setIsRegisteringNewUser(false); // Reset registration flow
-    setPassword('');
-    setFirstName('');
-    setLastName('');
-    setEmailError(null);
-    if (countdownIntervalRef.current) {
-      clearInterval(countdownIntervalRef.current);
-    }
-    // Clear the OTP input using the component's clear method via ref
-    if (otpInputRef.current) {
-      otpInputRef.current.clear();
-    }
-  };
-
-  return (
-    <WrapperContainer>
-      <KeyboardAwareScrollView
-        ref={keyboardAwareScrollViewRef} // Attach ref to KeyboardAwareScrollView
-        bounces={false}
-        showsVerticalScrollIndicator={false}
-        extraScrollHeight={100} // Add some extra height for scrolling, often useful
-        enableOnAndroid={true} // Explicitly enable for Android
-      >
-        <View style={styles.contentContainer}>
-          <Image style={styles.imageStyle} source={Constants.logoImage} />
-          <Text style={styles.textStyle}>Login In</Text>
-
-          <Text style={styles.enterEmailText}>
-            Enter Email ID For Verification
-          </Text>
-          <View style={styles.inputViewStyle}>
-            <CustomTextInput
-              value={email}
-              onChangeText={handleEmailChange}
-              onBlur={handleEmailBlur}
-              placeholder={'Enter Email Id'}
-              containerStyle={styles.EmailInput}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              editable={!otpSent}
-              iconRight={otpSent ? 'pencil' : undefined}
-              onPressIconRight={otpSent ? onPressEditEmail : undefined}
-            />
-            {emailError && !otpSent && (
-              <Text style={styles.errorText}>{emailError}</Text>
-            )}
-
-            {/* Terms and Conditions Checkbox - Only show if OTP not yet sent */}
-            {!otpSent && (
-              <CustomCheckbox
-                checked={acceptTerms}
-                onPress={() => setAcceptTerms(!acceptTerms)}
-                label={
-                  <>
-                    I agree to the{' '}
-                    <Text
-                      style={styles.linkText}
-                      onPress={() =>
-                        openUrl('https://kavyaagri.in/terms&conditions')
-                      }>
-                      Terms and Conditions
-                    </Text>{' '}
-                    and{' '}
-                    <Text
-                      style={styles.linkText}
-                      onPress={() =>
-                        openUrl('https://kavyaagri.in/refund-policy')
-                      }>
-                      Privacy Notice
-                    </Text>
-                  </>
-                }
-              />
-            )}
-
-            {otpSent && (
-              <View
-                style={styles.otpSectionContainer}
-                ref={otpInputContainerRef} // Attach ref to this container View
-              >
-                <Text style={styles.weHaveTextstyle}>
-                  We have sent the verification code to your email address{' '}
-                  <Text style={styles.emailTextHighlight}>{email}</Text>
-                </Text>
-                <OTPTextInput
-                  ref={otpInputRef} // Attach ref to the OTPTextInput component
-                  containerStyle={styles.otpInputContainer}
-                  textInputStyle={styles.textInputStyle}
-                  inputCount={5}
-                  tintColor={Colors.btnColor}
-                  offTintColor={Colors.offColor}
-                  keyboardType="number-pad"
-                  handleTextChange={setOtp} // Still capture the text into state for verification
-                  // Do NOT add a 'value' prop here, as your OTPTextInput does not support it directly
-                />
-                <TouchableOpacity
-                  onPress={() => {
-                    if (countdown === 0) {
-                      onRequestOtp();
-                    } else {
-                      Alert.alert(
-                        'Wait',
-                        `Please wait ${countdown} seconds before requesting another OTP.`,
-                      );
-                    }
-                  }}>
-                  <Text style={styles.resendText}>
-                    Didn't receive OTP?{' '}
-                    <Text style={styles.linkText}>
-                      {countdown > 0 ? `Resend in ${countdown}s` : 'Resend'}
-                    </Text>
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            <ButtonComp
-              onPress={otpSent ? onVerifyOtp : onRequestOtp}
-              buttonText={
-                otpSent
-                  ? 'Verify OTP'
-                  : countdown > 0
-                  ? `Continue in ${countdown}s`
-                  : 'Continue'
-              }
-              containerStyle={styles.ButtonStyle}
-              disabled={
-                loading ||
-                (countdown > 0 && !otpSent) ||
-                (emailError && !otpSent) ||
-                (!acceptTerms && !otpSent) ||
-                (otpSent &&
-                  isRegisteringNewUser &&
-                  (!password.trim() ||
-                    !firstName.trim() ||
-                    !lastName.trim())) ||
-                // Add a console log here to see this condition's value:
-                // && console.log('DEBUG: Reg fields empty?', (!password.trim() || !firstName.trim() || !lastName.trim()))
-                (otpSent && otp.length !== 5 && !isRegisteringNewUser)
-                // Add a console log here to see this condition's value:
-                // && console.log('DEBUG: OTP length invalid?', otp.length !== 6, 'isRegisteringNewUser:', isRegisteringNewUser)
-              }
-            />
-            {loading && (
-              <ActivityIndicator
-                size="small"
-                color={Colors.btnColor}
-                style={styles.loader}
-              />
-            )}
-          </View>
-
-          <View style={styles.orSeparator}>
-            <View style={styles.line} />
-            <Text style={styles.orText}>OR</Text>
-            <View style={styles.line} />
-          </View>
-          <GoogleButton />
-        </View>
-      </KeyboardAwareScrollView>
-    </WrapperContainer>
-  );
+    return (
+        <TapGestureHandler onHandlerStateChange={onHandlerStateChange}>
+            <Animated.View style={[style, animatedStyle]}>
+                {children}
+            </Animated.View>
+        </TapGestureHandler>
+    );
 };
+// --------------------------------------------------
+
+
+const LoginScreen = () => {
+    const [credential, setCredential] = useState("");
+    const [password, setPassword] = useState("");
+    
+    // UI-Friendly Enhancement: State for Input Focus
+    const [isCredentialFocused, setIsCredentialFocused] = useState(false);
+    const [isPasswordFocused, setIsPasswordFocused] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+
+    /**
+     * Helper function to dynamically style the input container based on focus state.
+     */
+    const getInputStyle = (isFocused: boolean) => [
+        styles.inputContainer,
+        isFocused && styles.inputContainerFocused,
+    ];
+
+    const handleLogin = () => {
+        // --- 1. Basic Required Field Validation ---
+        if (!credential.trim() || !password) {
+            Alert.alert("Input Required", "Please enter both Login ID and Password.");
+            return;
+        }
+
+        // --- 2. Credential Format Validation ---
+        const isEmail = credential.includes('@');
+        const isMobile = !isNaN(Number(credential)) && credential.trim().length > 0;
+        
+        if (isEmail && !EMAIL_REGEX.test(credential)) {
+            Alert.alert("Invalid ID", "Please enter a valid email address format.");
+            return;
+        }
+
+        // Added more flexible mobile number check based on input format
+        if (!isEmail && isMobile && credential.length !== MOBILE_NUMBER_LENGTH) {
+            Alert.alert("Invalid ID", `Mobile number must be ${MOBILE_NUMBER_LENGTH} digits long.`);
+            return;
+        }
+
+        // --- 3. Password Length Validation ---
+        if (password.length < MIN_PASSWORD_LENGTH) {
+            Alert.alert("Invalid Password", `Password must be at least ${MIN_PASSWORD_LENGTH} characters long.`);
+            return;
+        }
+
+        // --- 4. Authentication and Role-Based Navigation ---
+        const user = USERS.find(
+            (u) => 
+                (u.email === credential || u.mobile === credential) && 
+                u.password === password
+        );
+
+        if (!user) {
+            Alert.alert("Login Failed", "Invalid Login ID or Password. Access is restricted to authorized users.");
+            return;
+        }
+
+        // --- Successful Login: Respective Dashboard Navigation ---
+        let dashboardRoute;
+        if (user.role === "admin") {
+            dashboardRoute = "AdminDrawer"; 
+        } else if (user.role === "driver") {
+            dashboardRoute = "DriverDrawer";
+        } else if (user.role === "security") {
+            dashboardRoute = "SecurityDrawer";
+        } else {
+             Alert.alert("Error", "Unknown user role. Cannot navigate.");
+             return;
+        }
+
+        replace(dashboardRoute);
+    };
+
+    return (
+        <SafeAreaView style={styles.container}>
+            {/* KeyboardAvoidingView setup */}
+            <KeyboardAvoidingView 
+                style={styles.keyboardContainer}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                keyboardVerticalOffset={0} // Setting to 0 usually works best with ScrollView
+            >
+                {/* Use ScrollView for content to handle keyboard push/scroll */}
+                <ScrollView 
+                    contentContainerStyle={styles.scrollContent}
+                    showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled" // Prevents keyboard dismissal when tapping outside input
+                >
+                    <View style={styles.content}>
+                        <Text style={styles.title}>Login</Text>
+                        <Text style={styles.subtitle}>Use your assigned credentials to access the system.</Text>
+
+                        {/* --- Login ID Input (Email or Mobile) --- */}
+                        <Text style={styles.label}>Email Address or Mobile Number</Text>
+                        <View style={getInputStyle(isCredentialFocused)}>
+                            <Ionicons name="person-outline" size={20} color={isCredentialFocused ? "#bb2525" : "#888"} />
+                            <TextInput
+                                style={styles.input}
+                                value={credential}
+                                onChangeText={setCredential}
+                                placeholder="Email or Mobile Number"
+                                autoCapitalize="none"
+                                placeholderTextColor="#888"
+                                onFocus={() => setIsCredentialFocused(true)}
+                                onBlur={() => setIsCredentialFocused(false)}
+                            />
+                        </View>
+
+                        {/* --- Password Input --- */}
+                        <Text style={styles.label}>Password</Text>
+                        <View style={getInputStyle(isPasswordFocused)}>
+                            <Ionicons name="lock-closed-outline" size={20} color={isPasswordFocused ? "#bb2525" : "#888"} />
+                            <TextInput
+                                style={styles.input}
+                                value={password}
+                                onChangeText={setPassword}
+                                secureTextEntry={!showPassword}
+                                placeholder="********"
+                                placeholderTextColor="#888"
+                                onFocus={() => setIsPasswordFocused(true)}
+                                onBlur={() => setIsPasswordFocused(false)}
+                                onSubmitEditing={handleLogin}
+                            />
+                            <TouchableOpacity 
+                                onPress={() => {
+                                    setShowPassword(!showPassword);
+                                    Vibration.vibrate([1]);
+                                }}
+                                style={styles.passwordToggle}
+                            >
+                                <Ionicons
+                                    name={showPassword ? "eye-off-outline" : "eye-outline"}
+                                    size={20}
+                                    color="#bb2525"
+                                />
+                            </TouchableOpacity>
+                        </View>
+
+                        {/* --- Forgot Password Link --- */}
+                        <TouchableOpacity style={styles.forgotPasswordButton}>
+                            <Text style={styles.linkText}>Forgot Password?</Text>
+                        </TouchableOpacity>
+
+                        {/* --- Sign In Button (Advanced Press Feedback) --- */}
+                        <AnimatedPressable 
+                            style={styles.signInButton} 
+                            onPress={handleLogin}
+                        >
+                            <Text style={styles.signInButtonText}>Sign In</Text>
+                        </AnimatedPressable>
+                    
+                    </View>
+                </ScrollView>
+
+                {/* --- Footer (Outside the ScrollView to keep it anchored) --- */}
+                <View style={[styles.footer, { justifyContent: 'center' }]}>
+                    <Text style={styles.footerText}>
+                        Authorized access only. Contact administration for assistance.
+                    </Text>
+                </View>
+            </KeyboardAvoidingView>
+        </SafeAreaView>
+    );
+}
 
 export default LoginScreen;
 
+// --- Stylesheet ---
 const styles = StyleSheet.create({
-  contentContainer: {
-    fontFamily: 'Roboto',
-    paddingHorizontal: moderateScale(20),
-    width: '100%',
-    alignItems: 'center',
-  },
-  imageStyle: {
-    alignSelf: 'center',
-    marginTop: moderateScale(50),
-    width: moderateScale(150),
-    height: moderateScale(150),
-    resizeMode: 'contain',
-  },
-  textStyle: {
-    fontSize: fontR(22),
-    fontWeight: '700',
-    color: Colors.black,
-    marginTop: moderateScale(30),
-    textAlign: 'center',
-  },
-  enterEmailText: {
-    fontSize: fontR(13),
-    color: Colors.black60 || '#666',
-    fontWeight: '500',
-    marginTop: moderateScale(15),
-    textAlign: 'center',
-  },
-  inputViewStyle: {
-    width: '100%',
-    marginTop: moderateScale(10),
-    alignItems: 'center',
-  },
-  EmailInput: {
-    marginTop: moderateScale(10),
-    width: '100%',
-  },
-  ButtonStyle: {
-    marginTop: moderateScale(20),
-    marginBottom: moderateScale(30),
-    width: '100%',
-  },
-  termsPrivacyText: {
-    fontSize: fontR(12),
-    color: Colors.black || '#555',
-  },
-  linkText: {
-    color: Colors.primary || 'blue',
-    fontWeight: 'bold',
-    textDecorationLine: 'underline',
-  },
-  orSeparator: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: moderateScale(10),
-    width: '100%',
-    paddingHorizontal: moderateScale(20),
-    marginBottom: moderateScale(40),
-  },
-  line: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#E0E0E0',
-  },
-  orText: {
-    marginHorizontal: moderateScale(10),
-    color: '#888',
-    fontSize: fontR(14),
-  },
-  otpSectionContainer: {
-    marginTop: moderateScale(5),
-    width: '100%',
-    alignItems: 'center',
-  },
-  codeTextStyle: {
-    fontSize: fontR(2),
-    fontWeight: '700',
-    color: Colors.black,
-    textAlign: 'center',
-  },
-  weHaveTextstyle: {
-    fontSize: fontR(14),
-    color: Colors.black60 || '#666',
-    fontWeight: '500',
-    marginTop: moderateScale(10),
-    textAlign: 'center',
-    paddingHorizontal: moderateScale(10),
-  },
-  emailTextHighlight: {
-    fontWeight: 'bold',
-    color: Colors.primary || 'blue',
-  },
-  textInputStyle: {
-    width: moderateScale(50),
-    height: moderateScale(50),
-    borderRadius: moderateScale(8),
-    borderWidth: 1,
-    borderColor: Colors.offColor || '#E0E0E0',
-    fontSize: fontR(20),
-    fontWeight: 'bold',
-    color: Colors.black,
-    textAlign: 'center',
-  },
-  otpInputContainer: {
-    marginLeft: moderateScale(-30), // Adjust if needed for visual alignment
-    marginTop: moderateScale(10),
-    marginBottom: moderateScale(10),
-    width: '100%',
-    justifyContent: 'space-evenly',
-  },
-  resendText: {
-    fontSize: fontR(14),
-    color: Colors.black60 || '#666',
-    marginTop: moderateScale(10),
-    textAlign: 'center',
-  },
-  loader: {
-    marginTop: moderateScale(10),
-    marginBottom: moderateScale(10),
-  },
-  registrationFields: {
-    width: '100%',
-    marginTop: moderateScale(20),
-  },
-  errorText: {
-    color: 'red',
-    fontSize: fontR(12),
-    alignSelf: 'flex-start',
-    paddingLeft: moderateScale(20),
-    marginTop: moderateScale(5),
-    marginBottom: moderateScale(5),
-    width: '100%',
-  },
+    container: {
+        flex: 1,
+        backgroundColor: "#f9f4ea",
+    },
+    keyboardContainer: {
+        flex: 1,
+    },
+    scrollContent: {
+        // Minimum height to allow flex: 1 inside if needed, but primarily for ScrollView to wrap content
+        flexGrow: 1, 
+    },
+    content: {
+        flex: 1, 
+        paddingHorizontal: 24,
+        paddingTop: 40,
+        paddingBottom: 20, // Add padding to separate last input/button from the footer/bottom
+    },
+    title: {
+        fontSize: 32,
+        fontWeight: "700",
+        color: "#3e3e3e",
+        marginBottom: 8,
+        textAlign: 'center',
+    },
+    subtitle: {
+        color: "#8c8c8c",
+        fontSize: 16,
+        marginBottom: 40,
+        textAlign: 'center',
+    },
+    label: {
+        fontWeight: "600",
+        marginBottom: 8,
+        color: "#555",
+        fontSize: 14,
+    },
+    inputContainer: {
+        flexDirection: "row",
+        backgroundColor: "#fff",
+        paddingHorizontal: 16,
+        paddingVertical: Platform.OS === 'ios' ? 16 : 12, 
+        borderRadius: 12,
+        alignItems: "center",
+        marginBottom: 20,
+        elevation: 2,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.1,
+        shadowRadius: 3,
+        borderWidth: 1,
+        borderColor: '#f0e8da',
+    },
+    inputContainerFocused: {
+        borderColor: "#bb2525",
+        shadowOpacity: 0.2,
+        elevation: 4,
+    },
+    input: { 
+        flex: 1, 
+        fontSize: 16, 
+        color: "#3e3e3e", 
+        marginLeft: 10, 
+        paddingVertical: 0, 
+    },
+    passwordToggle: {
+        paddingLeft: 10,
+        paddingRight: 5,
+    },
+    forgotPasswordButton: {
+        alignSelf: 'flex-end',
+        marginBottom: 30,
+    },
+    signInButton: {
+        backgroundColor: "#bb2525",
+        paddingVertical: 18,
+        borderRadius: 12,
+        alignItems: "center",
+        elevation: 5,
+        shadowColor: '#bb2525',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 5,
+        overflow: 'hidden',
+    },
+    signInButtonText: {
+        color: "#fff",
+        fontWeight: "700",
+        fontSize: 18,
+        letterSpacing: 0.5,
+    },
+    footer: { 
+        paddingVertical: 20,
+        borderTopWidth: 1,
+        borderTopColor: '#e0e0e0',
+        alignItems: "center",
+        flexDirection: 'row',
+        paddingHorizontal: 24,
+    },
+    footerText: { 
+        color: "#888",
+        fontSize: 14,
+        textAlign: 'center',
+    },
+    linkText: { 
+        color: "#bb2525", 
+        fontWeight: "700",
+        fontSize: 14,
+    },
 });

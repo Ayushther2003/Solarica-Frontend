@@ -1,52 +1,87 @@
-// AppNavigator.tsx
 import React from 'react';
-import {createStackNavigator} from '@react-navigation/stack';
-import {NavigationContainer} from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+import { NavigationContainer } from '@react-navigation/native';
 
-// Import your screen components
-import Splash from './normal/Splash';
-import Parent from './normal/Parent'; // This is likely your DrawerNavigator or TabNavigator
+// --- 1. Authentication and Initial Flow Screens ---
+import Splash from './normal/Splash'; // Your splash screen with the first-launch logic
 import OnboardingScreen from '../screens/OnBoardingScreen';
 import LoginScreen from '../screens/authScreens/LoginScreen';
-import SuccessScreen from '../screens/authScreens/SuccessScreen';
-import CreateProfileScreen from '../screens/authScreens/CreateProfileScreen';
-import ProfileSuccessfulScreen from '../screens/authScreens/ProfileSuccessfulScreen';
+import SignupScreen from '../screens/authScreens/SignupScreen'; // We must register this to fix the error
 
-// --- Import the Payment Flow Screens ---
-import PaymentDetail from '../screens/paymentScreens/PaymentDetail';
-import CourseDetailScreen from '../screens/paymentScreens/CourseDetailScreen';
-import PaymentSuccessScreen from '../screens/paymentScreens/PaymentSuccessScreen';
-// --- End Payment Flow Screens Imports ---
+// --- 2. Role-Based Dashboard Navigators (The main app containers) ---
+// NOTE: Ensure these imports point to the correct files in your project.
+import AdminDrawerNavigator from './drawer/AdminDrawerNavigator.tsx';
 
-// Import your RootStackParamList from types.ts
-import {RootStackParamList} from './types';
-import {navigationRef} from '../utils/NavigationUtils';
+// --- 3. Utilities ---
+import { RootStackParamList } from './types'; 
+import { navigationRef } from '../utils/NavigationUtils';
+import DriverDrawerNavigator from './drawer/DriverDrawerNavigator.tsx';
+import SecurityDrawerNavigator from './drawer/SecurityDrawerNavigator.tsx';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
 const AppNavigator: React.FC = () => {
-  return (
-    <NavigationContainer ref={navigationRef}>
-      <Stack.Navigator initialRouteName="Splash">
-        {/* Core App Flow Screens */}
-        <Stack.Screen
-          name="Splash"
-          component={Splash}
-          options={{headerShown: false}}
-        />
-        <Stack.Screen
-          name="OnboardingScreen"
-          component={OnboardingScreen}
-          options={{headerShown: false}}
-        />
-       
-  
+    return (
+        <NavigationContainer ref={navigationRef}>
+            <Stack.Navigator 
+                initialRouteName="Splash" // Start here to run first-launch logic
+                screenOptions={{ headerShown: false }}
+            >
+                
+                {/* ==============================================
+                   A. AUTHENTICATION & INITIAL FLOW STACK
+                   ============================================== */}
+                <Stack.Screen
+                    name="Splash"
+                    component={Splash} 
+                    // Splash.js logic handles navigation to Onboarding or Login
+                />
+                
+                <Stack.Screen
+                    name="OnboardingScreen"
+                    component={OnboardingScreen}
+                    // Onboarding.js navigates to LoginScreen upon completion
+                />
+                
+                <Stack.Screen
+                    name="LoginScreen"
+                    component={LoginScreen}
+                    // LoginScreen.js handles navigation to SignupScreen or a Drawer
+                />
+                
+                {/* FIX: This screen must be registered to resolve the "SignupScreen not handled" error */}
+                <Stack.Screen
+                    name="SignupScreen"
+                    component={SignupScreen}
+                />
+                
 
+                {/* ==============================================
+                   B. ROLE-BASED DASHBOARD ENTRY POINTS
+                   ============================================== */}
+                
+                {/* Admin Dashboard: Target of successful admin login */}
+                <Stack.Screen
+                    name="AdminDrawer"
+                    component={AdminDrawerNavigator}
+                    // Typically, you want to disable gestures/headers on these main containers
+                />
+                
+                {/* Driver Dashboard: Target of successful driver login */}
+                <Stack.Screen
+                    name="DriverDrawer"
+                    component={DriverDrawerNavigator}
+                />
 
-  
-      </Stack.Navigator>
-    </NavigationContainer>
-  );
+                {/* Security Dashboard: Target of successful security login */}
+                <Stack.Screen
+                    name="SecurityDrawer" // Use the exact name targeted in LoginScreen.js
+                    component={SecurityDrawerNavigator}
+                />
+
+            </Stack.Navigator>
+        </NavigationContainer>
+    );
 };
 
 export default AppNavigator;

@@ -1,0 +1,41 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "src/assets/fonts/CormorantGaramond-Bold.ttf",
+      "sha1": "c476b9ea6618c83ad0a64abd542eb3e09c142a49"
+    },
+    {
+      "path": "src/assets/fonts/CormorantGaramond-Light.ttf",
+      "sha1": "df5f8bc368bf087c76ff4c2460d447081dc73df3"
+    },
+    {
+      "path": "src/assets/fonts/CormorantGaramond-Regular.ttf",
+      "sha1": "867aaae05cfce4fca8a4f5c3522b46b01b0068be"
+    },
+    {
+      "path": "src/assets/fonts/EBGaramond-Bold.ttf",
+      "sha1": "1cf04677d863c24dd099a5b648b5e09e658e1ed3"
+    },
+    {
+      "path": "src/assets/fonts/EBGaramond-ExtraBold.ttf",
+      "sha1": "af241fae707806edb607ee588ec5d4abbe0d8230"
+    },
+    {
+      "path": "src/assets/fonts/EBGaramond-Regular.ttf",
+      "sha1": "eeae9f27bb0d1c0b05828b46d03dd46bf4720033"
+    },
+    {
+      "path": "src/assets/fonts/georgia.ttf",
+      "sha1": "5818c435d0ff1333d98891690a83f50e56bc5a3b"
+    },
+    {
+      "path": "src/assets/fonts/georgiab.ttf",
+      "sha1": "e27ea4537381876f28e11c52fd383b98933ee58b"
+    },
+    {
+      "path": "src/assets/fonts/PlayfairDisplay-Bold.ttf",
+      "sha1": "57360f49f076d7bdd7a9e1e93abf3bed7d56d726"
+    }
+  ]
+}

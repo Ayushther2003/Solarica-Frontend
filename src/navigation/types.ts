@@ -1,93 +1,111 @@
-// navigation/types.ts
+import { NavigationProp, RouteProp } from '@react-navigation/native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack'; 
+import { DrawerScreenProps } from '@react-navigation/drawer';
+import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 
-import { NavigatorScreenParams } from '@react-navigation/native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+// ===============================================
+// 1. ROOT PARAM LIST (AppNavigator.tsx and AdminStack children)
+// ===============================================
 
-// Define your Course interface based on your backend structure.
-export type Course = {
-  _id: string; // MongoDB ObjectId - used for linking Payments to Courses
-  courseId: string; // Your custom string ID for the course (e.g., "AGRI_001") - used for Coupon application
-  title: string;
-  description: string;
-  price: number; // This is the original price when fetched from backend
-  imageUrl: string;
-  category?: string; // Optional properties
-  duration?: string;
-  instructor?: string;
-  rating?: number;
-  // Add any other properties your course object has
-};
-
-// 1. RootTabParamList (for BottomNavigator - kept for context)
-export type RootTabParamList = {
-  Home: undefined;
-  CareerAdda: undefined;
-  ContactUs: undefined;
-};
-
-// 2. RootDrawerParamList (for DrawerNavigator - kept for context)
-export type RootDrawerParamList = {
-  Main: { screen: keyof RootTabParamList; params?: any; } | undefined;
-  ProfileEditScreen: undefined;
-  AboutUsScreen: undefined;
-  CareerDetail: undefined;
-  Explore: { scrollToSection?: 'programBenefits' } | undefined;
-  CareerPathScreen: undefined;
-  ChooseCareerScreen: undefined;
-  GoalSettingScreen: undefined;
-  ResumeBuilderScreen: undefined;
-  InterviewPrepScreen: undefined;
-  CardsSliderScreen:undefined;
-  RegistrationFormScreen:undefined;
-  MMkvDetails:undefined;
-  WalletPointsScreen:undefined;
-  CertificateScreen:undefined;
-  ReferralScreen:undefined;
-  LeadersCornerScreen:undefined;
-  PastEvents:undefined;
-  ProgramBenefit:undefined;
-};
-
-
-// 3. RootStackParamList (for AppNavigator - Top-level stack)
-// This is where PaymentDetail, CourseDetail, and PaymentSuccess will now reside directly
+/**
+ * Defines all screens accessible from the top-level Stack Navigator (AppNavigator.tsx)
+ * and the screens navigated to directly from the AdminDashboard custom sidebar.
+ */
 export type RootStackParamList = {
+  // --- A. AUTHENTICATION & INITIAL FLOW ---
   Splash: undefined;
   OnboardingScreen: undefined;
   LoginScreen: undefined;
-  CreateProfileScreen: undefined;
-  ProfileSuccessfulScreen: undefined;
-  OtpScreen: undefined;
-  SuccessScreen: undefined;
-  PlayGame: undefined;
-  // --- Payment Flow Screens directly in RootStack ---
-  PaymentDetail: { courseId: string }; // PaymentDetail now correctly expects courseId as a param
-  CourseDetail: {
-    course: Course; // This 'course' object's 'price' property will be the FINAL calculated price
-    originalCoursePriceDisplay: number; // Pass original price for display on CourseDetail (e.g., for strikethrough)
-    prefillEmail: string; // Making these non-optional as they are expected to be collected
-    prefillContact: string;
-    prefillName: string;
-    couponCodeUsed?: string; // NEW: Pass the applied coupon code
-    discountApplied?: number; // NEW: Pass the calculated discount amount
-  };
-  PaymentSuccess: {
-    courseName: string;
-    amountPaid: number; // In paisa
-    paymentId: string;
-    orderId: string;
-    paymentDate: string; // ISO string for easier passing, or Date object
-    userName: string;
-    userEmail: string;
-    userContact: string;
-    couponCodeUsed?: string; // NEW: Display coupon code on success screen
-    discountApplied?: number; // NEW: Display discount amount on success screen
-  };
-  // --- END Payment Flow Screens ---
-  Parent: NavigatorScreenParams<RootDrawerParamList> | undefined; // Parent renders the DrawerNavigator after this flow
+  SignupScreen: undefined;
+  
+  // --- B. ROLE-BASED DASHBOARD ENTRY POINTS (Navigators) ---
+  AdminDrawer: undefined; // Navigates to the Admin Drawer container
+  DriverDrawer: undefined;
+  SecurityDrawer: undefined;
+  
+  // --- C. ADMIN STACK SCREENS (Screens navigated to as children of AdminStack) ---
+  // These are the screens accessed via the custom sidebar in AdminDashboard.
+  AdminDashboard: undefined; 
+  DriverMasterScreen: undefined; 
+  SecurityMasterScreen: undefined; 
+  VehicleMasterScreen: undefined; 
+  ActivityScreen: undefined; 
+  RequestsScreen: undefined; 
+  ReportsScreen: undefined; 
+  NotificationsScreen: undefined;
+
+  // Example of a screen requiring a parameter:
+  // DriverDetailsScreen: { driverId: string };
 };
 
-// Optional: Type props for individual screens if you access route or navigation directly
-export type PaymentDetailScreenProps = NativeStackScreenProps<RootStackParamList, 'PaymentDetail'>;
-export type CourseDetailScreenProps = NativeStackScreenProps<RootStackParamList, 'CourseDetail'>;
-export type PaymentSuccessScreenProps = NativeStackScreenProps<RootStackParamList, 'PaymentSuccess'>;
+// ===============================================
+// 2. DEDICATED ADMIN BOTTOM TAB LIST
+// ===============================================
+
+/**
+ * Defines the screens available ONLY within the Admin Bottom Tab Navigator (adminBN.tsx).
+ */
+export type AdminBottomParamList = {
+  AdminHomeTab: undefined;
+  AdminAnalyticsTab: undefined;
+  // Add other tab screens here (e.g., AdminAlertsTab)
+};
+
+// ===============================================
+// 3. DEDICATED ADMIN DRAWER LIST
+// ===============================================
+
+/**
+ * Defines the main sections accessible via the Admin side drawer (AdminDrawerNavigator.tsx).
+ */
+export type AdminDrawerParamList = {
+  // This screen will render the Bottom Tab Navigator (AdminBottomNavigator)
+  AdminDashboardRoot: undefined; 
+  
+  // This screen will render the Stack Navigator for driver management
+  AdminDriverManagement: undefined; 
+  
+  // Add other dedicated top-level drawer items here
+  AdminProfile: undefined;
+  AdminLogout: undefined;
+};
+
+
+// ===============================================
+// 4. HELPER TYPES (FOR COMPONENT PROPS)
+// ===============================================
+
+/**
+ * Helper type for the props of any individual screen in the RootStack.
+ * Use this for screens like: const LoginScreen: React.FC<RootStackScreenProps<'LoginScreen'>> = ({ navigation, route }) => { ... }
+ */
+export type RootStackScreenProps<Screen extends keyof RootStackParamList> = 
+  NativeStackScreenProps<RootStackParamList, Screen>;
+
+
+/**
+ * Helper type for the props of any individual screen in the Admin Bottom Tab Navigator.
+ */
+export type AdminBottomScreenProps<Screen extends keyof AdminBottomParamList> = 
+  BottomTabScreenProps<AdminBottomParamList, Screen>;
+
+
+/**
+ * Helper type for the props of any individual screen in the Admin Drawer Navigator.
+ */
+export type AdminDrawerScreenProps<Screen extends keyof AdminDrawerParamList> = 
+  DrawerScreenProps<AdminDrawerParamList, Screen>;
+
+
+/**
+ * Helper type to allow global access to the main Stack navigation methods (e.g., in NavigationUtils).
+ * This type allows navigating to any screen defined in RootStackParamList.
+ */
+export type RootStackNavigationProp = NavigationProp<RootStackParamList>;
+
+
+/**
+ * Export the RouteProp separately to access route params if needed.
+ */
+export type RootStackRouteProp<Screen extends keyof RootStackParamList> = 
+  RouteProp<RootStackParamList, Screen>;

@@ -20,7 +20,7 @@ import { RootStackParamList } from '../navigation/types';
 
 const { width, height } = Dimensions.get('window');
 
-const COLORS = { primary: '#f3e6ff', white: '#000' ,  };
+const COLORS = { primary: '#C62829', white: '#000' ,  };
 
 type SlideType = {
   id: string;
@@ -43,7 +43,7 @@ const slides: SlideType[] = [
   },
   {
     id: '3',
-     image: require('../assets/images/img8.png'),
+     image: require('../assets/images/Onboarding/driverimage.jpg'),
     title: 'We Believe You Are a Priority!'
    
   },

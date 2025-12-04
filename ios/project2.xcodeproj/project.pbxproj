@@ -11,6 +11,15 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		D5D5DDD52CB74C75A3FF0CB0 /* CormorantGaramond-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4D7CCD10CB1E46568B35EAC2 /* CormorantGaramond-Bold.ttf */; };
+		53C2DAD9C5CD44D4B6944767 /* CormorantGaramond-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 16D5553DC0194C13AB270B93 /* CormorantGaramond-Light.ttf */; };
+		BFE0C0867D2C42CB8A2433EB /* CormorantGaramond-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5ADC79D4CC2E4D54ADAD4F36 /* CormorantGaramond-Regular.ttf */; };
+		17A51A4FBF064E26BE89094F /* EBGaramond-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DC10A6F55CEB4EB7ABCE1233 /* EBGaramond-Bold.ttf */; };
+		3DB3873BACB2440E85CBF66E /* EBGaramond-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1F1BFBC635384D7D9E0EB141 /* EBGaramond-ExtraBold.ttf */; };
+		34CF0BF865E5423CA3396B7A /* EBGaramond-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 2CC0773E02554AB7903A2EFC /* EBGaramond-Regular.ttf */; };
+		EB52E2CEF65643A5844107BC /* georgia.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0493B600733E4FA4ADE02D14 /* georgia.ttf */; };
+		1EBE344AEC2B4F29A1AF2D06 /* georgiab.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1DB366A16BD3454F971AFBB0 /* georgiab.ttf */; };
+		B97B31A549E240099932C54A /* PlayfairDisplay-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 25595F9A164049BE98F52F66 /* PlayfairDisplay-Bold.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -24,6 +33,15 @@
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = project2/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = project2/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		4D7CCD10CB1E46568B35EAC2 /* CormorantGaramond-Bold.ttf */ = {isa = PBXFileReference; name = "CormorantGaramond-Bold.ttf"; path = "../src/assets/fonts/CormorantGaramond-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		16D5553DC0194C13AB270B93 /* CormorantGaramond-Light.ttf */ = {isa = PBXFileReference; name = "CormorantGaramond-Light.ttf"; path = "../src/assets/fonts/CormorantGaramond-Light.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		5ADC79D4CC2E4D54ADAD4F36 /* CormorantGaramond-Regular.ttf */ = {isa = PBXFileReference; name = "CormorantGaramond-Regular.ttf"; path = "../src/assets/fonts/CormorantGaramond-Regular.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		DC10A6F55CEB4EB7ABCE1233 /* EBGaramond-Bold.ttf */ = {isa = PBXFileReference; name = "EBGaramond-Bold.ttf"; path = "../src/assets/fonts/EBGaramond-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		1F1BFBC635384D7D9E0EB141 /* EBGaramond-ExtraBold.ttf */ = {isa = PBXFileReference; name = "EBGaramond-ExtraBold.ttf"; path = "../src/assets/fonts/EBGaramond-ExtraBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		2CC0773E02554AB7903A2EFC /* EBGaramond-Regular.ttf */ = {isa = PBXFileReference; name = "EBGaramond-Regular.ttf"; path = "../src/assets/fonts/EBGaramond-Regular.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		0493B600733E4FA4ADE02D14 /* georgia.ttf */ = {isa = PBXFileReference; name = "georgia.ttf"; path = "../src/assets/fonts/georgia.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		1DB366A16BD3454F971AFBB0 /* georgiab.ttf */ = {isa = PBXFileReference; name = "georgiab.ttf"; path = "../src/assets/fonts/georgiab.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		25595F9A164049BE98F52F66 /* PlayfairDisplay-Bold.ttf */ = {isa = PBXFileReference; name = "PlayfairDisplay-Bold.ttf"; path = "../src/assets/fonts/PlayfairDisplay-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -74,6 +92,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
+				4F2C35F923A94A2C8AF877A8 /* Resources */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -96,6 +115,23 @@
 			);
 			path = Pods;
 			sourceTree = "<group>";
+		};
+		4F2C35F923A94A2C8AF877A8 /* Resources */ = {
+			isa = "PBXGroup";
+			children = (
+				4D7CCD10CB1E46568B35EAC2 /* CormorantGaramond-Bold.ttf */,
+				16D5553DC0194C13AB270B93 /* CormorantGaramond-Light.ttf */,
+				5ADC79D4CC2E4D54ADAD4F36 /* CormorantGaramond-Regular.ttf */,
+				DC10A6F55CEB4EB7ABCE1233 /* EBGaramond-Bold.ttf */,
+				1F1BFBC635384D7D9E0EB141 /* EBGaramond-ExtraBold.ttf */,
+				2CC0773E02554AB7903A2EFC /* EBGaramond-Regular.ttf */,
+				0493B600733E4FA4ADE02D14 /* georgia.ttf */,
+				1DB366A16BD3454F971AFBB0 /* georgiab.ttf */,
+				25595F9A164049BE98F52F66 /* PlayfairDisplay-Bold.ttf */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+			path = "";
 		};
 /* End PBXGroup section */
 
@@ -159,6 +195,15 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
+				D5D5DDD52CB74C75A3FF0CB0 /* CormorantGaramond-Bold.ttf in Resources */,
+				53C2DAD9C5CD44D4B6944767 /* CormorantGaramond-Light.ttf in Resources */,
+				BFE0C0867D2C42CB8A2433EB /* CormorantGaramond-Regular.ttf in Resources */,
+				17A51A4FBF064E26BE89094F /* EBGaramond-Bold.ttf in Resources */,
+				3DB3873BACB2440E85CBF66E /* EBGaramond-ExtraBold.ttf in Resources */,
+				34CF0BF865E5423CA3396B7A /* EBGaramond-Regular.ttf in Resources */,
+				EB52E2CEF65643A5844107BC /* georgia.ttf in Resources */,
+				1EBE344AEC2B4F29A1AF2D06 /* georgiab.ttf in Resources */,
+				B97B31A549E240099932C54A /* PlayfairDisplay-Bold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
