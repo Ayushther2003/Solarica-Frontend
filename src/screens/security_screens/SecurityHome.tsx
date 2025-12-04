@@ -15,7 +15,7 @@ import Feather from 'react-native-vector-icons/Feather';
 // --- UTILS IMPORTS ---
 // Re-importing utilities needed for the component to function correctly
 import { Fonts } from '../../utils/Constants'; 
-import { fontR } from '../../utils/Scaling'; 
+import { fontR } from '../../utils/responsive'; 
 // 🎯 FIX: Import the global navigation function from your utilities
 import { navigate } from '../../utils/NavigationUtils'; 
 // ---

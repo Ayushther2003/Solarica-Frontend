@@ -16,7 +16,7 @@ import LinearGradient from 'react-native-linear-gradient';
 // --- UTILS IMPORTS ---
 // Assuming Constants.tsx exports AppColors and Fonts, and Scaling.ts exports fontR, etc.
 import { AppColors, Fonts } from '../../utils/Constants'; 
-import { fontR, moderateScale, moderateScaleVertical } from '../../utils/Scaling';
+import { fontR, moderateScale, moderateScaleVertical } from '../../utils/responsive';
 // ---
 
 // Define the component to accept navigation prop from the parent navigator

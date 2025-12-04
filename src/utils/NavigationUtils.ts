@@ -1,49 +1,65 @@
-import { CommonActions, createNavigationContainerRef, StackActions } from "@react-navigation/native";
+import {
+  CommonActions,
+  StackActions,
+  createNavigationContainerRef,
+} from "@react-navigation/native";
 
+export const navigationRef = createNavigationContainerRef();
 
-export const navigationRef = createNavigationContainerRef()
+// -----------------------------------------------------
+// 🛡 Safe helper → prevents repetitive checks
+// -----------------------------------------------------
+const runIfReady = (callback: () => void) => {
+  if (navigationRef.isReady()) callback();
+  else console.warn("⏳ Navigation not ready yet");
+};
 
-export async function navigate(routeName: string, params?: object) {
-    navigationRef.isReady()
-    if (navigationRef.isReady()) {
-        navigationRef.dispatch(CommonActions.navigate(routeName, params))
-    }
-}
+// -----------------------------------------------------
+// 📌 Navigate
+// -----------------------------------------------------
+export const navigate = (name: string, params?: object) => {
+  runIfReady(() => {
+    navigationRef.dispatch(CommonActions.navigate(name, params));
+  });
+};
 
-export async function replace(routeName: string, params?: object) {
-    navigationRef.isReady()
-    if (navigationRef.isReady()) {
-        navigationRef.dispatch(StackActions.replace(routeName, params))
-    }
-}
+// -----------------------------------------------------
+// 📌 Replace
+// -----------------------------------------------------
+export const replace = (name: string, params?: object) => {
+  runIfReady(() => {
+    navigationRef.dispatch(StackActions.replace(name, params));
+  });
+};
 
-export async function resetAndNavigate(routeName: string) {
-    navigationRef.isReady()
-    if (navigationRef.isReady()) {
-        navigationRef.dispatch(CommonActions.reset(
-            {
-                index: 0,
-                routes: [{ name: routeName }]
-            }
-        ))
-    }
-}
+// -----------------------------------------------------
+// 📌 Reset & Navigate
+// -----------------------------------------------------
+export const resetAndNavigate = (name: string, params?: object) => {
+  runIfReady(() => {
+    navigationRef.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name, params }],
+      })
+    );
+  });
+};
 
-export async function goBack() {
-    navigationRef.isReady()
-    if (navigationRef.isReady()) {
-        navigationRef.dispatch(CommonActions.goBack())
-    }
-}
+// -----------------------------------------------------
+// 📌 Push
+// -----------------------------------------------------
+export const push = (name: string, params?: object) => {
+  runIfReady(() => {
+    navigationRef.dispatch(StackActions.push(name, params));
+  });
+};
 
-export async function push(routeName: string, params?: object) {
-    navigationRef.isReady()
-    if (navigationRef.isReady()) {
-        navigationRef.dispatch(StackActions.push(routeName, params))
-    }
-}
-
-export async function prepareNavigation() {
-    navigationRef.isReady()
-}
-
+// -----------------------------------------------------
+// 📌 Go Back
+// -----------------------------------------------------
+export const goBack = () => {
+  runIfReady(() => {
+    navigationRef.goBack();
+  });
+};

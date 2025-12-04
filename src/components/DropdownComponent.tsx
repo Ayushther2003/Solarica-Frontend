@@ -3,7 +3,7 @@ import React from 'react'; // Import React
 import { View, StyleSheet, Text, ViewStyle, TextStyle } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown'; // Ensure this is imported
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import { moderateScale, verticalScale, fontR } from '../utils/Scaling'; // Ensure these are correctly imported
+import { moderateScale, verticalScale, fontR } from '../utils/responsive'; // Ensure these are correctly imported
 
 interface Option {
   label: string;

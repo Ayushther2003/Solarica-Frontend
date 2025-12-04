@@ -3,7 +3,7 @@ import { createDrawerNavigator } from '@react-navigation/drawer';
 import DriverHome from '../../screens/driver_screens/DriverHome';
 import DriverCustomDrawer from './DriverCustomDrawer'; // Import the Custom Content
 import { StyleSheet } from 'react-native';
-import { fontR, moderateScale, moderateScaleVertical } from '../../utils/Scaling';
+import { fontR, moderateScale, moderateScaleVertical } from '../../utils/responsive';
 import { Fonts } from '../../utils/Constants';
 import LoginScreen from '../../screens/authScreens/LoginScreen';
 import DriverSettings from '../../screens/driver_screens/DriverSetting';

@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 
 
-import { moderateScale, textScale } from '../utils/Scaling';
+import { moderateScale, textScale } from '../utils/responsive';
 import Constants, { Colors } from '../utils/Constants';
 
 // ✅ Define the prop types

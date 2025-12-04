@@ -26,7 +26,7 @@ export const VEHICLES = [
 
 // --- UTILS IMPORTS ---
 // Assuming these are custom scaling functions and constants
-import { fontR, moderateScale, moderateScaleVertical } from '../../utils/Scaling'; 
+import { fontR, moderateScale, moderateScaleVertical } from '../../utils/responsive'; 
 import { AppColors, Fonts } from '../../utils/Constants'; 
 // ---
 

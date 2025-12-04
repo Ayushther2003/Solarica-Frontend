@@ -1,7 +1,7 @@
 import {SafeAreaView, StatusBar, StyleSheet, Text, View} from 'react-native';
 import React, { ReactNode } from 'react';
 import { Colors } from '../utils/Constants';
-import { moderateScale } from '../utils/Scaling';
+import { moderateScale } from '../utils/responsive';
 
 interface WrapperContainerProps {
   children: ReactNode;

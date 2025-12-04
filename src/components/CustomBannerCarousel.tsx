@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 
 // Import your responsive utility functions
-import { screenWidth, moderateScale, verticalScale } from '../../src/utils/Scaling'; // Adjust path based on your file structure
+import { screenWidth, moderateScale, verticalScale } from '../utils/responsive'; // Adjust path based on your file structure
 
 // Adjust ITEM_WIDTH and SPACING using responsive scales
 const ITEM_WIDTH = moderateScale(320);

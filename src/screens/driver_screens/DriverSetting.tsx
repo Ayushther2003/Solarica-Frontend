@@ -4,7 +4,7 @@ import Feather from 'react-native-vector-icons/Feather';
 
 // --- UTILS IMPORTS ---
 import { AppColors, Fonts } from '../../utils/Constants';
-import { fontR, moderateScale, moderateScaleVertical } from '../../utils/Scaling';
+import { fontR, moderateScale, moderateScaleVertical } from '../../utils/responsive';
 // ---
 
 // Helper component for a clickable setting row

@@ -14,7 +14,7 @@ import Feather from 'react-native-vector-icons/Feather';
 
 // --- UTILS IMPORTS ---
 import { Fonts } from '../../utils/Constants'; 
-import { fontR } from '../../utils/Scaling'; 
+import { fontR } from '../../utils/responsive'; 
 import { navigate } from '../../utils/NavigationUtils'; 
 // ---
 

@@ -20,7 +20,7 @@ import {
   verticalScale,
   moderateScale,
   moderateScaleVertical,
-} from '../utils/Scaling'; // Adjust path if your utils file is elsewhere
+} from '../utils/responsive'; // Adjust path if your utils file is elsewhere
 
 const ProfileScreen: React.FC = () => {
   const [faceIdEnabled, setFaceIdEnabled] = React.useState(false);

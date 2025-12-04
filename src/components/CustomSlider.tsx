@@ -4,7 +4,7 @@ import Animated, { Extrapolation, interpolate, interpolateColor, SharedValue, us
 import LinearGradient from 'react-native-linear-gradient';
 
 // ✨ Import screenWidth and fontR from your utility file ✨
-import { fontR, moderateScale, screenWidth } from '../utils/Scaling';
+import { fontR, moderateScale, screenWidth } from '../utils/responsive';
 // If you plan to use Ionicons, ensure you have react-native-vector-icons installed and linked
 // import Ionicons from 'react-native-vector-icons/Ionicons';
 

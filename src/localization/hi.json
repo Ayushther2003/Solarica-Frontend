@@ -1,0 +1,7 @@
+{
+  "welcome": "स्वागत है",
+  "login": "लॉग इन",
+  "logout": "लॉग आउट",
+  "language": "भाषा",
+  "hello_user": "नमस्ते {{name}}"
+}

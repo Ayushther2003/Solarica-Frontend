@@ -30,7 +30,7 @@ import {
   scale,
   verticalScale,
   moderateScale,
-} from '../utils/Scaling'; // Adjust path
+} from '../utils/responsive'; // Adjust path
 import {navigate, resetAndNavigate} from '../utils/NavigationUtils';
 import {storage} from '../utils/storage'; // Assuming 'storage' is your MMKV instance
 

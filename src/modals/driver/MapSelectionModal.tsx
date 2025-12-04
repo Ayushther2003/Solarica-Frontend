@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { fontR } from '../../utils/Scaling'; // Your custom scaling utility
+import { fontR } from '../../utils/responsive'; // Your custom scaling utility
 
 // IMPORTANT: Replace with your actual Google Maps API Key
 const GOOGLE_PLACES_API_KEY = 'AIzaSyCguISaPQldeyP182Ik6XJUPgBZKaFmcpQ'; 

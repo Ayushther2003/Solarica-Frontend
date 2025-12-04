@@ -4,7 +4,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Platform, StatusBar } from 'r
 import { useNavigation, DrawerActions } from '@react-navigation/native'; // Import DrawerActions
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
-import { fontR, moderateScale, scale, verticalScale } from '../utils/Scaling'; // Your scaling utilities
+import { fontR, moderateScale, scale, verticalScale } from '../utils/responsive'; // Your scaling utilities
 
 interface CustomHeaderProps {
   title: string;

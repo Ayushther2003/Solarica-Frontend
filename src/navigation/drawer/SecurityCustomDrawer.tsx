@@ -5,7 +5,7 @@ import Feather from 'react-native-vector-icons/Feather';
 import LinearGradient from 'react-native-linear-gradient';
 
 // --- UTILS IMPORTS ---
-import { fontR, moderateScale, moderateScaleVertical } from '../../utils/Scaling';
+import { fontR, moderateScale, moderateScaleVertical } from '../../utils/responsive';
 import { Fonts } from '../../utils/Constants'; // Assuming Fonts enum is here
 // ---
 

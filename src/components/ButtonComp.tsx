@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, ViewStyle, TextStyle, DimensionValue } from 'react-native';
 
 import { Colors } from '../utils/Constants';
-import { moderateScale, textScale } from '../utils/Scaling'; // Assuming textScale or fontR is correctly imported and used
+import { moderateScale, textScale } from '../utils/responsive'; // Assuming textScale or fontR is correctly imported and used
 
 // It's generally better to use fontR from Scaling.ts for text sizes
 // import { moderateScale, fontR } from '../utils/Scaling'; // Preferred for text
